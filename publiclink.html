@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>OSINT: Auto Github Deployer</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 50px; background: #f0f2f5; }
+        .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        input[type="text"], input[type="file"], button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; word-break: break-all; color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Công cụ Auto-Host Bằng Chứng</h2>
+        <form id="uploadForm">
+            <label>1. Chọn file HTML từ SingleFile:</label>
+            <input type="file" id="htmlFile" accept=".html" required>
+            
+            <label>2. Tên đường link mong muốn (viết liền không dấu):</label>
+            <input type="text" id="fileName" placeholder="vd: phot-cong-ty-a" required>
+            
+            <button type="submit">Đẩy lên GitHub Pages</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = "⏳ Đang đẩy file lên GitHub, vui lòng đợi 3-5 giây...";
+            
+            const formData = new FormData();
+            formData.append('htmlFile', document.getElementById('htmlFile').files[0]);
+            formData.append('fileName', document.getElementById('fileName').value);
+
+            try {
+                const response = await fetch('http://localhost:3000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `✅ THÀNH CÔNG! Link vĩnh viễn của bạn: <br><br> <a href="${data.url}" target="_blank">${data.url}</a>`;
+                } else {
+                    resultDiv.innerHTML = `❌ Lỗi: ${data.message}`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `❌ Lỗi kết nối hệ thống!`;
+            }
+        });
+    </script>
+</body>
+</html>
